@@ -534,7 +534,9 @@ const nextPage =
   }
   .prose :global(.ru3d-ui button:focus-visible) { outline: 2px solid var(--color-primary-light); outline-offset: 1px; }
   .prose :global(.ru3d-done) { display: none; }
-  .prose :global(.ru3d.is-active .ru3d-done) { display: inline-block; }
+  /* "done" hands gestures back to the page; only touch needs it (a mouse
+     releases by leaving the figure, the keyboard with Esc) */
+  .prose :global(.ru3d.is-touch.is-active .ru3d-done) { display: inline-block; }
   .prose :global(.ru3d-tap) {
     position: absolute;
     left: 50%;
