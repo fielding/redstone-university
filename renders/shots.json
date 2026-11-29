@@ -909,5 +909,159 @@
       "iso": "src/Part-II-Thinking-Machine/05_Adder-and-Hex/images/rca-hex-display_minecraft.png",
       "top": "src/Part-II-Thinking-Machine/05_Adder-and-Hex/images/rca-hex-display-aerial_minecraft.png"
     }
+  },
+  "06_overflow-bug": {
+    "world": "/Users/fielding/src/hack/minecraft-agents/server/world-redstone-university",
+    "bounds": [
+      -557,
+      56,
+      -457,
+      -494,
+      69,
+      -374
+    ],
+    "views": [
+      "iso",
+      "top"
+    ],
+    "ground": "crop",
+    "azimuth": 135,
+    "top_azimuth": 180,
+    "height_tint": 0.85,
+    "place": {
+      "iso": "src/Part-II-Thinking-Machine/06_Advanced-Arithmetic/images/overflow-bug-minecraft.png"
+    }
+  },
+  "05b_compact-full-adder": {
+    "world": "/Users/fielding/src/hack/minecraft-agents/server/world-redstone-university",
+    "bounds": [
+      -436,
+      57,
+      -489,
+      -429,
+      62,
+      -477
+    ],
+    "views": [
+      "iso",
+      "top"
+    ],
+    "ground": "crop",
+    "azimuth": 135,
+    "top_azimuth": 180,
+    "band_offset": 1,
+    "place": {
+      "iso": "src/Part-II-Thinking-Machine/05b_Interlude-The-Compact-Adder/images/compact-full-adder_minecraft.png",
+      "top": "src/Part-II-Thinking-Machine/05b_Interlude-The-Compact-Adder/images/compact-full-adder-aerial_minecraft.png"
+    }
+  },
+  "05b_compact-rca": {
+    "world": "/Users/fielding/src/hack/minecraft-agents/server/world-redstone-university",
+    "bounds": [
+      -472,
+      57,
+      -489,
+      -450,
+      62,
+      -477
+    ],
+    "views": [
+      "iso",
+      "top"
+    ],
+    "ground": "crop",
+    "azimuth": 135,
+    "top_azimuth": 180,
+    "band_offset": 1,
+    "res": "1800x1030",
+    "height_tint": 0.85,
+    "tint": "yellow_wool=f2d489,orange_wool=f2d489,white_wool=f2d489,yellow_concrete=c7c0b6,orange_concrete=c7c0b6,white_concrete=c7c0b6,smooth_stone=f5f1ea,cobblestone=f5f1ea",
+    "swap": "",
+    "legend": {
+      "Full adder": "f2d489",
+      "Repeated slice": "c7c0b6"
+    },
+    "place": {
+      "iso": "src/Part-II-Thinking-Machine/05b_Interlude-The-Compact-Adder/images/compact-rca_minecraft.png",
+      "top": "src/Part-II-Thinking-Machine/05b_Interlude-The-Compact-Adder/images/compact-rca-aerial_minecraft.png"
+    }
+  },
+  "05_full-adder-halves": {
+    "world": "/Users/fielding/src/hack/minecraft-agents/server/world-redstone-university",
+    "bounds": [
+      -347,
+      56,
+      -489,
+      -330,
+      60,
+      -467
+    ],
+    "views": [
+      "iso"
+    ],
+    "ground": "keep",
+    "azimuth": 135,
+    "top_azimuth": 180,
+    "place": {
+      "iso": "src/Part-II-Thinking-Machine/05_Adder-and-Hex/images/full-adder-halves_minecraft.png"
+    },
+    "band_offset": 1,
+    "tint": "yellow_wool=f2d489,yellow_concrete=f2d489,orange_wool=a8c4d6,orange_concrete=a8c4d6,white_wool=f5f1ea,white_concrete=f5f1ea,smooth_stone=f5f1ea,cobblestone=f5f1ea",
+    "swap": "",
+    "height_tint": 0.85,
+    "legend": {
+      "First half adder": "a8c4d6",
+      "Second half adder": "f2d489"
+    }
+  },
+  "05b_compact-rca-nolegend": {
+    "world": "/Users/fielding/src/hack/minecraft-agents/server/world-redstone-university",
+    "bounds": [
+      -472,
+      57,
+      -489,
+      -450,
+      62,
+      -477
+    ],
+    "views": [
+      "top"
+    ],
+    "ground": "crop",
+    "azimuth": 315,
+    "top_azimuth": 180,
+    "band_offset": 1,
+    "res": "1800x1030",
+    "height_tint": 0.85,
+    "tint": "yellow_wool=f2d489,orange_wool=f2d489,white_wool=f2d489,yellow_concrete=c7c0b6,orange_concrete=c7c0b6,white_concrete=c7c0b6,smooth_stone=f5f1ea,cobblestone=f5f1ea",
+    "swap": ""
+  },
+  "05b_compact-full-adder-halves": {
+    "world": "/Users/fielding/src/hack/minecraft-agents/server/world-redstone-university",
+    "bounds": [
+      -436,
+      57,
+      -489,
+      -429,
+      62,
+      -477
+    ],
+    "views": [
+      "iso"
+    ],
+    "ground": "crop",
+    "azimuth": 135,
+    "top_azimuth": 180,
+    "band_offset": 1,
+    "place": {
+      "iso": "src/Part-II-Thinking-Machine/05b_Interlude-The-Compact-Adder/images/compact-full-adder-halves_minecraft.png"
+    },
+    "tint": "yellow_wool=f2d489,yellow_concrete=f2d489,orange_wool=a8c4d6,orange_concrete=a8c4d6,white_wool=f5f1ea,white_concrete=f5f1ea,smooth_stone=f5f1ea,cobblestone=f5f1ea",
+    "swap": "",
+    "height_tint": 0.85,
+    "legend": {
+      "First half adder": "a8c4d6",
+      "Second half adder": "f2d489"
+    }
   }
 }
