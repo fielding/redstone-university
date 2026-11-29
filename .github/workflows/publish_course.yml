@@ -12,6 +12,13 @@ on:
       - "web/**"
       - ".github/workflows/**"
 
+# One rebuild at a time: two overlapping runs each regenerate the PDF, and the
+# second one's commit then conflicts on it while rebasing onto the first's.
+# Queue instead of cancelling so every pushed source change gets rebuilt.
+concurrency:
+  group: publish-course
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
