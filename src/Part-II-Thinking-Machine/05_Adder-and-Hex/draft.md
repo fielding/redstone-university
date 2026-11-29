@@ -167,6 +167,9 @@ Build that once, test it thoroughly, and then repeat it.
 ![1-Bit Full Adder (top-down)](./images/full-adder-aerial_minecraft.png)
 *Figure: The same `1 + 1 + 0` from directly above: the `A` and `B` levers at the bottom both on, the Carry-In lever at the right off, and the same verdict as the iso, Sum dark and Carry-Out lit.*
 
+![1-Bit Full Adder, colored by half](./images/full-adder-halves_minecraft.png)
+*Figure: The same build one more time, colored by role. The blue half is the first half adder from the sidebar above, computing $A \oplus B$ and $A \land B$; the amber half is the second half adder plus the OR that merges the two carry candidates. Keep this split in mind; it is how we will recognize the adder's anatomy in denser builds later.*
+
 #### Lab Part B: Assemble the 4-bit ripple-carry adder
 
 ![4-Bit Ripple-Carry Adder CircuitVerse Diagram](./images/4-bit-rca_circuitverse.png)
