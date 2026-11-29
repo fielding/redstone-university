@@ -23,3 +23,6 @@ viewer/builds/
 renders/out-three/
 renders/out-restored/
 renders/live3d-qa.json
+
+# exported agent session transcripts
+omp-session-*.html
