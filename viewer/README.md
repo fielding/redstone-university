@@ -118,9 +118,9 @@ none, and all 58 shots now check clean (10,446 components).
 
 `live3d_qa.py` compares each placed book PNG with its live render on redstone
 state (cell by cell, aligned per build), redstone presence, silhouette
-overlap, and how far the build moves at the swap. As of 2026-11-26, 49 of 52
-placed figures match and 3 are held: `05b_compact-rca` (iso and top) and
-`03b_XOR-gate-composite`. Their exports match the world exactly, so the book
-PNGs are the stale side: they were rendered before the builds changed. To
-release them, re-render those PNGs from the current world (a content change:
-check the captions), then rerun the workflow above.
+overlap, and how far the build moves at the swap. As of 2026-11-28 all 52
+placed figures match and the hold list is empty. The last three were stale
+book images, re-rendered from the current world: the compact RCA (whose old
+images did not show the 5 + 3 its caption describes) and the 03b XOR
+composite. A figure that drifts from its book image again is held
+automatically on the next `--write-hold`.

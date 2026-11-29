@@ -1,5 +1,1 @@
-{
- "03b_XOR-gate-composite/iso": "layout overlap 0.84",
- "05b_compact-rca/iso": "redstone state differs in 37% of shared wire cells",
- "05b_compact-rca/top": "redstone state differs in 35% of shared wire cells"
-}
+{}
