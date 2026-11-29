@@ -28,7 +28,7 @@ Everything in Part II has been pointing here.
 
 Now we assemble the whole thing.
 
-The **Arithmetic Logic Unit**, or **ALU**, is the active heart of a processor. It is the block that performs arithmetic, logic, and comparison-supporting work. When people say a CPU can “do math” or “evaluate a condition,” they are really talking about the ALU.
+The **Arithmetic Logic Unit**, or **ALU**, is the block that does the processor's actual computing: arithmetic, logic, and the work behind comparisons. When people say a CPU can “do math” or “evaluate a condition,” they are really talking about the ALU.
 
 In this module, we will not build one giant, monolithic circuit. We will build something much better: a carefully organized machine with parallel lanes, clear control signals, and a selector that chooses which result becomes official.
 
@@ -83,6 +83,27 @@ We are not turning circuits on and off one at a time. All lanes can compute cont
 That second point matters. Rather than asking, “How do I build a brand-new circuit for each operation?” we ask, “Which already-computed result should I forward?”
 
 That is classic computer architecture thinking.
+
+#### The other blueprint: one adder, many faces
+
+Parallel lanes are not the only honest way to build an ALU, and it is worth knowing the rival design, because you already built its first half without realizing it.
+
+In Module 6, one `Subtract` line turned the adder into a subtractor by doing two jobs at once: invert `B`, inject a carry. That trick generalizes. Add a control that inverts `A`. Add a control that forces *every* stage's carry-in to `1`, and the sum outputs (each computing $A \oplus B \oplus CarryIn$) turn into a bitwise XNOR of `A` and `B`. Add one more that cuts the carry chain entirely, and the crippled adder degrades into pure bitwise logic. Keep going and a single adder, dressed with four or five control lines, performs addition, subtraction, and a full menu of bitwise operations from the same gates.
+
+This is not a thought experiment. The 74181, the first ALU ever put on a single chip (1970), worked exactly this way: one arithmetic network, a handful of mode and select lines, and dozens of functions falling out of the combinations. It powered a generation of minicomputers.
+
+So why are we building lanes instead? Gate count against legibility. The 74181 approach spends cleverness to save silicon, and in 1970 silicon was the expensive part. Our expensive part is debugging time. With lanes, every operation is its own circuit that you can test in isolation, and the selector is a MUX you already trust. When something breaks, you will know which lane to blame. The folded design buys its elegance by making every function share the same wires, which means every bug shares them too.
+
+##### Try it on paper
+
+Force every stage's carry-in to `1` and set the `Subtract`-style inversion on `B` (no `+1` this time, since the carry inputs are already spoken for). What does each sum output compute?
+
+<details>
+<summary><strong>Show Solution</strong></summary>
+
+Each sum bit computes $A \oplus \neg B \oplus 1$. Inverting one input of an XOR inverts its output, and inverting twice cancels, so this is just $A \oplus B$: bitwise XOR. One adder, two control lines, and a logic operation it was never "designed" to do.
+
+</details>
 
 ![ALU Architecture Diagram](./images/alu-architecture-circuitverse.png)
 *Figure: A high-level ALU architecture. The A and B buses feed several calculation lanes in parallel, and a selector chooses which lane becomes the final output.*
@@ -263,9 +284,12 @@ machines, in Minecraft and in silicon, use to grow from 4 bits to 8, 16, or
 
 Look at your four calculation lanes. Bit 2's hardware is *identical* to bit
 1's. The only thing that differs between bits is which wires they connect to:
-their inputs, and the carry passing between neighbors. A machine like ours
-isn't really "a 4-bit ALU"; it is **one 1-bit ALU, stamped four times**. That
-repeating unit is called a bit-slice, and once you can build one slice, the
+their inputs, and the carry passing between neighbors. You met this move in
+Interlude III, where the adder became one slice stamped four times. The same
+is true of the whole machine: ours isn't really "a 4-bit ALU"; it is **one
+1-bit ALU, stamped four times**. This time the slice is richer than the
+adder's, because it carries a full lane set and a selector tap along with
+the arithmetic, but the law is unchanged: once you can build one slice, the
 machine's width is just a number.
 
 #### Building in the third dimension
@@ -308,6 +332,22 @@ can fail from one block of extra wire decay, and you can't see the failure
 the way you can see a dark dust line. Compact designs are not smaller
 versions of your circuits; they are a different *technology* built on the
 same logic.
+
+Draw the line between those technologies carefully, because the compact
+gates from Interlude I sit on the near side of it. A torch is a real
+inverter, and dust lines merging are a real OR, so a circuit folded down to
+torches and dust is still ordinary Boolean logic, just synthesized from NOR
+the way the Apollo Guidance Computer was. Arithmetic on signal strengths is
+the far side: correct truth tables, no electronic counterpart.
+
+The community's fast adders live on that far side. Module 6 posed the
+ripple-carry speed problem; the redstone answer is a family of adders (the
+**carry-cancel adder** is the one you will meet most often) that settle
+every carry in a single tick by racing carry and cancel signals up a pair
+of comparator towers. Where a carry-lookahead adder spends gates to shorten
+the critical path, a carry-cancel adder spends game mechanics. They are
+superb redstone, and this course skips them because what they teach is
+Minecraft, and what we are here to learn is the logic underneath.
 
 #### Lab & Experiment: the compact slice
 
@@ -362,7 +402,7 @@ can stack.
 
 </details>
 
-#### Practice Problem 9.5.2: The expansion
+#### Practice Problem 9.6.2: The expansion
 
 You want to add a new ALU function: **NOT A**.
 
@@ -381,7 +421,7 @@ One good approach is:
 
 </details>
 
-#### Practice Problem 9.5.3: Debug challenge
+#### Practice Problem 9.6.3: Debug challenge
 
 Your ALU gives correct results for AND, OR, XOR, and ADD, but when you select SUB it still behaves like ADD.
 

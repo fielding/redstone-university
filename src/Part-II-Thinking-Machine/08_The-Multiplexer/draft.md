@@ -2,7 +2,7 @@
 
 ### Module 8 Summary
 
--   **Why This Module:** We have built several powerful circuits, but power without control is chaos. This module introduces the component that lets the processor choose which path to follow and which result to pay attention to: the **multiplexer**.
+-   **Why This Module:** Our machine can already compute more things than it can choose between. This module introduces the component that lets the processor pick which path to follow and which result to pay attention to: the **multiplexer**.
 -   **Learning Goals:**
     -   Understand a multiplexer as a digitally controlled selector switch.
     -   Build a 1-bit 2-to-1 MUX from NOT, AND, and OR gates.
@@ -31,7 +31,7 @@ If the adder, the AND circuit, and the XOR circuit are all producing outputs in 
 
 That device is the **multiplexer**, usually shortened to **MUX**.
 
-A MUX is the digital version of a selector knob or railway switch. It chooses one input and forwards it to the output. This sounds simple, and it is, but it is one of the most important control components in all of computer architecture.
+A MUX is the digital version of a selector knob or railway switch. It chooses one input and forwards it to the output. This sounds simple, and it is. It is also the answer to a startling fraction of the routing questions inside a real processor, which is a claim Module 9 will start backing up.
 
 ---
 
@@ -230,6 +230,25 @@ One select bit controls the first-stage choices, and the other select bit contro
 
 </details>
 
+#### Practice Problem 8.4.4: The adder that guesses
+
+Module 6 named our adder's critical path: the worst case is a carry born in the ones column crossing all four stages. With the MUX in hand, you now own every part needed to shorten that path. Here is the design, on paper.
+
+Split the 4-bit adder into two 2-bit halves. The lower half is an ordinary ripple-carry adder. The upper half is built **twice**: one copy with its carry-in hardwired to `0`, the other hardwired to `1`. Both copies compute at the same time as the lower half.
+
+1.  Which component picks the official upper-half answer, and what signal drives its select line?
+2.  Why does this arrive faster than letting the carry ripple through all four stages?
+3.  What did the speed cost you?
+
+<details>
+<summary><strong>Show Solution</strong></summary>
+
+1.  A 2-bit wide 2-to-1 MUX: two slices of this module's MUX sharing one select line. The select signal is the lower half's carry-out. If it is `0`, the hardwired-zero copy was right all along; if it is `1`, the other copy was.
+2.  The upper halves never wait. By the time the lower half's carry-out arrives, both possible upper answers are already sitting at the MUX inputs, so the only delay left is one MUX instead of two more full-adder stages.
+3.  Hardware. Half the adder exists twice, plus a MUX. This design is called a **carry-select adder**, and real processors use it for the same trade Module 6 described: gates for time. Compute every answer you might need, then let a cheap selector pick the one that turns out to be true. That trick, speculation, runs deep in modern hardware.
+
+</details>
+
 #### Real-world connection: Bus routing inside processors
 
 Inside a real CPU, multiplexers appear everywhere: selecting which register feeds the ALU, choosing the next program counter value, deciding whether an address comes from the PC or from an instruction operand, and routing results back into the right destination. A modern processor contains an enormous number of “what should this wire carry right now?” decisions, and MUXes are a standard answer.
@@ -258,9 +277,7 @@ That is conceptually the same as a 2-to-1 multiplexer:
 
 ### Module 8 Conclusion
 
-You have now built one of the essential routing elements of digital design.
-
-A multiplexer does not perform arithmetic. It does not store memory. It does something just as important: it creates **choice**. It lets a tiny control signal decide which much larger data signal is allowed to continue.
+A multiplexer performs no arithmetic and stores nothing. Its whole job is **choice**: a tiny control signal decides which much larger data signal is allowed to continue.
 
 That is one of the central themes of computer architecture: small control, large effect.
 

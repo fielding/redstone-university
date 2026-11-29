@@ -2,16 +2,17 @@
 
 ### Module 6 Summary
 
--   **Why This Module:** Our adder works, but now we are going to discover its limits. We will push a 4-bit machine past what 4 bits can hold, learn how to detect that event, and then use the elegant trick of Two's Complement to teach the very same hardware how to subtract.
+-   **Why This Module:** Our adder works, but now we are going to discover its limits. We will push a 4-bit machine past what 4 bits can hold, learn how to detect that event, and then use Two's Complement to teach the very same hardware how to subtract.
 -   **Learning Goals:**
     -   Understand what it means for a fixed-width result to **overflow**.
     -   Use the adder’s final carry line as a visible arithmetic warning signal.
+    -   Watch the ripple delay in action and name the **critical path** that limits an adder's speed.
     -   Learn how negative numbers are represented in binary with **Two's Complement**.
     -   Convert our existing adder into a combined adder/subtractor with only a small amount of extra logic.
 -   **Lesson Overview:**
     -   Lesson 6.1: The theory – When numbers get too big
     -   Lesson 6.2: The lab – Discovering and handling overflow
-    -   Lesson 6.3: The theory – The magic of Two's Complement
+    -   Lesson 6.3: The theory – Two's Complement
     -   Lesson 6.4: The lab – Building the adder/subtractor unit
 -   **Build:** A 4-bit adder/subtractor with a carry-out indicator lamp.
 
@@ -19,15 +20,15 @@
 
 ### Module 6 Introduction
 
-One of the great lessons of computer engineering is that every machine lives inside constraints.
+Every machine lives inside constraints.
 
-Our machine is not a limitless calculator. It is a **4-bit** calculator. That means every answer must fit inside a 4-bit container unless we explicitly build extra hardware to handle more.
+Ours is a **4-bit** calculator. Every answer must fit inside a 4-bit container unless we explicitly build extra hardware to handle more.
 
 In this module, we are going to make those limits visible.
 
-First, we will deliberately break our adder by asking it to produce a result that does not fit in 4 bits. The good news is that the machine already knows this happened. The clue has been sitting there on the final `CarryOut` wire all along.
+First, we will deliberately break our adder by asking it to produce a result that does not fit in 4 bits. The good news is that the machine already knows when this happens. The clue has been sitting on the final `CarryOut` wire all along.
 
-Then we will tackle an even more beautiful idea: subtraction without building a brand-new subtractor. Using **Two's Complement**, we can transform subtraction into addition and reuse almost everything we already built.
+Then we will teach the machine to subtract, without building a subtractor. **Two's Complement** turns subtraction into addition, and we already own an adder.
 
 This is one of those modules where the abstraction level jumps. After it clicks, a lot of low-level computing starts to feel much less mysterious.
 
@@ -93,7 +94,7 @@ Expected observation:
 ![Overflow Bug Minecraft Build](./images/overflow-bug-minecraft.png)
 *Figure: The arithmetic result does not fit in four bits. The main display only shows the low four bits, while the carry lamp reveals that a fifth bit existed.*
 
-This is the “aha” moment. The machine did not fail. **We misread it.**
+The machine did not fail. **We misread it.**
 
 It gave us a 5-bit answer:
 
@@ -123,9 +124,23 @@ These examples train you to separate two questions:
 
 For now, our fix is simply to expose that signal clearly. Later, the control unit will be able to *react* to status information like this.
 
+#### The other limit: time
+
+While you were running those tests, you may have caught the machine mid-thought: flip the levers for `1111 + 0001` and the lamps stutter through a few wrong answers before settling on the right one. That stutter is the carry working its way down the chain. Each full adder must wait for the stage before it, so the worst case (a carry born in the ones column that has to cross every stage) takes four full-adder delays to finish.
+
+At 4 bits this is a curiosity. At 32 or 64 bits it is the slowest thing in the processor, and it has a name: the **critical path**, the longest chain of gates a signal must cross before the outputs can be trusted. A circuit is never faster than its critical path, no matter how quickly the rest of it settles.
+
+Hardware designers have two answers.
+
+The first is to wait. Sample the outputs only after enough time has passed for the worst case, and the ripple becomes invisible. That sounds like surrender, but it is exactly what a clocked processor does, and when we build our clock in Part III, the width of its tick will be set by this rule.
+
+The second is to spend gates. Look back at the propagate and generate names from Module 5: $CarryOut = G \lor (P \land CarryIn)$. Nothing stops you from substituting that equation into itself, stage after stage, until every carry is written directly in terms of the `A` and `B` inputs, with no carry waiting on another carry. An adder built this way is called a **carry-lookahead adder**, and it is the standard fast adder in real hardware. The cost is a stack of ever-wider AND and OR gates, and the trade is silicon for time.
+
+We are not building one. At 4 bits the ripple costs almost nothing, and the lookahead's gate trees teach wiring, not logic. But hold on to the idea, because two modules from now you will own every part needed for a different fast adder, and the Module 8 checkpoint will ask you to design it on paper.
+
 ---
 
-### Lesson 6.3: The theory – The magic of Two's Complement
+### Lesson 6.3: The theory – Two's Complement
 
 > **Key Takeaway:** Two's Complement lets us represent negative numbers using ordinary binary patterns, which means subtraction can be performed as addition.
 
@@ -343,6 +358,8 @@ That code is just the software spelling of the hardware you built:
 
 #### Key Terms
 -   **Carry bit**: The extra bit produced when a column of binary addition exceeds the capacity of that column.
+-   **Carry-lookahead adder**: A fast adder that computes every carry directly from the input bits using propagate and generate logic, instead of waiting for carries to ripple stage by stage.
+-   **Critical path**: The longest chain of gate delays between a circuit's inputs and its outputs. The critical path sets the minimum time before the outputs can be trusted.
 -   **Fixed-width arithmetic**: Arithmetic performed in a container with a limited number of bits.
 -   **Overflow**: The condition where the true result of a calculation needs more bits than are available in the destination width.
 -   **Sign bit**: In a signed binary representation, the most significant bit that indicates the sign of the value.
@@ -353,11 +370,9 @@ That code is just the software spelling of the hardware you built:
 
 ### Module 6 Conclusion
 
-You have just crossed a major conceptual bridge.
+Arithmetic hardware is always bounded by word size, and a machine must somehow signal when a result spills past those bounds. Ours now does, on one lamp.
 
-You learned that arithmetic hardware is always bounded by word size, and that a machine must somehow signal when a result spills beyond those bounds. You also learned one of the most elegant tricks in all of digital design: subtraction does not require a completely separate kind of circuit. It can emerge from addition with just a little cleverness.
-
-That is a recurring theme in computer architecture. The most powerful designs are often not the ones with the most parts, but the ones that reuse the same parts in smart ways.
+The other thing this module built was cheaper than it had any right to be: subtraction did not require its own circuit. Four XOR gates and a repurposed carry input turned the adder into both machines at once. That kind of reuse is a recurring theme in computer architecture, and this will not be the last time we lean on it.
 
 In the next module, we are going to give our machine a new kind of power. It will no longer just produce numbers. It will produce information *about* those numbers, letting it tell us whether a result was zero or negative. That is the first step from calculation toward decision-making.
 
