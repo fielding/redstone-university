@@ -27,13 +27,13 @@ It gives you a result.
 
 That is useful, but it is not yet enough to support real programs.
 
-A program becomes powerful when it can ask questions such as:
+Real programs run on questions:
 
 -   Is this value zero?
 -   Did the subtraction produce a negative answer?
 -   Are these two numbers the same?
 
-Those questions are not abstract software magic. They must be answered somewhere in hardware.
+Every one of those questions has to be answered somewhere in hardware.
 
 This module is where the machine begins to develop a primitive kind of self-awareness. We will first build a direct comparator so the logic is easy to see. Then we will learn the more scalable CPU approach: let the ALU do a calculation and produce a few tiny bits of metadata called **flags**.
 
@@ -43,7 +43,7 @@ Those flags are the bridge between arithmetic and decision-making.
 
 ### Lesson 7.1: From calculation to computation
 
-> **Key Takeaway:** A computer becomes far more powerful when it can change its behavior based on the outcome of a previous operation.
+> **Key Takeaway:** What separates computation from mere calculation is the ability to act on a previous result, and that ability must exist in hardware.
 
 Imagine a game program.
 
@@ -81,7 +81,7 @@ For 4-bit numbers, that means:
 -   $A_1$ must equal $B_1$
 -   $A_0$ must equal $B_0$
 
-We already have the perfect gate for checking whether two bits match: **XNOR**.
+We already met the gate that checks whether two bits match: **XNOR**.
 
 -   if the two inputs are the same, XNOR outputs `1`
 -   if they are different, XNOR outputs `0`
@@ -145,9 +145,9 @@ For example:
 -   To test whether $A = B$, compute $A - B$
 -   If the result is `0000`, then the values were equal
 
-That is elegant because the ALU is already there. We simply need a compact report describing what the ALU produced. That report lives in a small collection of one-bit signals called **status flags**.
+The appeal is that the ALU is already there. All we need is a compact report describing what it produced. That report lives in a small collection of one-bit signals called **status flags**.
 
-In this course, we will build the two most important starter flags:
+In this course, we will build two of them:
 
 1.  **Zero Flag (`Z`)**
     -   `Z = 1` if the result bus is `0000`
@@ -158,7 +158,7 @@ In this course, we will build the two most important starter flags:
 
 A useful caution:
 
-Our simplified machine uses only `Z` and `N`. Real CPUs often include additional flags such as Carry and Overflow so they can make richer signed and unsigned comparisons safely. For this course, `Z` and `N` are enough to unlock a huge leap in capability.
+Our simplified machine uses only `Z` and `N`. Real CPUs often include additional flags such as Carry and Overflow so they can make richer signed and unsigned comparisons safely. For this course, `Z` and `N` are enough.
 
 ---
 
@@ -304,11 +304,7 @@ That is exactly why status flags matter. They are one of the key places where so
 
 ### Module 7 Conclusion
 
-This is one of the most important conceptual modules in the whole course.
+Two lamps do not look like much next to the display wall. But the computer can now say more than “here is the answer.” It can say “the answer was zero,” or “the answer was negative,” and that tiny bit of metadata is what branching, looping, and reacting are made of.
 
-You did not just add a few more lights to the machine. You built the hardware basis of decision-making. The computer can now say more than “here is the answer.” It can also say “the answer was zero” or “the answer was negative.”
-
-That tiny bit of metadata is what lets software branch, loop, and react.
-
-In the next module, we will build one more crucial control component: the **multiplexer**, the digital switch that lets the machine choose which of several data paths it wants to use. After that, we will finally assemble the complete ALU.
+In the next module, we build the control component that turns choices into hardware: the **multiplexer**, the digital switch that selects which of several data paths the machine listens to. After that, we assemble the complete ALU.
 

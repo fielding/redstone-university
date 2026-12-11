@@ -164,6 +164,8 @@ Build that once, test it thoroughly, and then repeat it.
 
 <div align="center"><img src="https://media.githubusercontent.com/media/fielding/redstone-university/main/assets/images/05_full-adder-aerial_minecraft.png" alt="1-Bit Full Adder (top-down)" width="512px"/><br/><em>Figure: The same `1 + 1 + 0` from directly above: the `A` and `B` levers at the bottom both on, the Carry-In lever at the right off, and the same verdict as the iso, Sum dark and Carry-Out lit.</em></div><br/>
 
+<div align="center"><img src="https://media.githubusercontent.com/media/fielding/redstone-university/main/assets/images/05_full-adder-halves_minecraft.png" alt="1-Bit Full Adder, colored by half" width="512px"/><br/><em>Figure: The same build one more time, colored by role. The blue half is the first half adder from the sidebar above, computing $A \oplus B$ and $A \land B$; the amber half is the second half adder plus the OR that merges the two carry candidates. Keep this split in mind; it is how we will recognize the adder's anatomy in denser builds later.</em></div><br/>
+
 #### Lab Part B: Assemble the 4-bit ripple-carry adder
 
 <div align="center"><img src="https://media.githubusercontent.com/media/fielding/redstone-university/main/assets/images/05_4-bit-rca_circuitverse.png" alt="4-Bit Ripple-Carry Adder CircuitVerse Diagram" width="512px"/><br/><em>Figure: Four full-adder modules chained into a 4-bit ripple-carry adder. Each stage's Carry-Out feeds the next stage's Carry-In. Shown computing `0101 + 0011` (the `5 + 3` from Lesson 5.1): the carry ripples through every stage and the result reads `1000`.</em></div><br/>

@@ -409,6 +409,8 @@ Remember when each of our latches actually commits: at the instant its store pul
 
 That gives us the phase-width rule: **each phase must be at least as long as the slowest data path it feeds.** Long bus runs drain slowly in Redstone, and a phase that ends too early captures whatever the wires looked like mid-flight. If you are unsure whether a path fits, single-step; a phase can be as long as your patience when you drive it by hand.
 
+You have met the idea that prices each phase before: this is the **critical path** from Module 6, now governing the whole machine. Back then, the adder's rippling carry was a curiosity you could watch on the lamps. Here it collects its bill, because the execute phase must outlast that ripple, and in most computers the carry chain is the longest settle there is. That is the real reason fast adders exist: a shorter critical path buys a shorter phase, and a shorter phase is a faster machine.
+
 #### Lab & Experiment: Validate the fetch path
 
 1.  Put the machine in Program mode.

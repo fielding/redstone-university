@@ -56,6 +56,9 @@ This glossary compiles key terms from the Redstone University curriculum, organi
 **Carry bit**
 : A bit that is generated when a column of addition exceeds what can be represented in that column and must spill into the next one. [5]
 
+**Carry-lookahead adder**
+: A fast adder that computes every carry directly from the input bits using propagate and generate logic, instead of waiting for carries to ripple stage by stage. [6]
+
 **Clock**
 : The timing signal that coordinates state changes across the machine. [12a]
 
@@ -79,6 +82,9 @@ This glossary compiles key terms from the Redstone University curriculum, organi
 
 **Control signal**
 : A signal that configures or steers a digital system rather than carrying ordinary data. [9]
+
+**Critical path**
+: The longest chain of gate delays between a circuit's inputs and its outputs. The critical path sets the minimum time before the outputs can be trusted. [6]
 
 **D-latch**
 : A memory element that stores one bit and can be opened or closed by a control signal. [10]

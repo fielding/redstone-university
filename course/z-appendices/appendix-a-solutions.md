@@ -685,7 +685,43 @@ One select bit controls the first-stage choices, and the other select bit contro
 ---
 
 
-### Practice Problem 9.5.2: The expansion
+### Practice Problem 8.4.4: The adder that guesses
+
+Module 6 named our adder's critical path: the worst case is a carry born in the ones column crossing all four stages. With the MUX in hand, you now own every part needed to shorten that path. Here is the design, on paper.
+
+Split the 4-bit adder into two 2-bit halves. The lower half is an ordinary ripple-carry adder. The upper half is built **twice**: one copy with its carry-in hardwired to `0`, the other hardwired to `1`. Both copies compute at the same time as the lower half.
+
+1.  Which component picks the official upper-half answer, and what signal drives its select line?
+2.  Why does this arrive faster than letting the carry ripple through all four stages?
+3.  What did the speed cost you?
+
+**Answer:**
+
+1.  A 2-bit wide 2-to-1 MUX: two slices of this module's MUX sharing one select line. The select signal is the lower half's carry-out. If it is `0`, the hardwired-zero copy was right all along; if it is `1`, the other copy was.
+2.  The upper halves never wait. By the time the lower half's carry-out arrives, both possible upper answers are already sitting at the MUX inputs, so the only delay left is one MUX instead of two more full-adder stages.
+3.  Hardware. Half the adder exists twice, plus a MUX. This design is called a **carry-select adder**, and real processors use it for the same trade Module 6 described: gates for time. Compute every answer you might need, then let a cheap selector pick the one that turns out to be true. That trick, speculation, runs deep in modern hardware.
+
+
+---
+
+
+### Practice Problem 9.6.1: Knowledge Check
+
+1.  Why is it useful to compute several ALU lanes in parallel instead of trying to build only the selected operation on demand?
+2.  In our ALU design, what do the bits `F1 F0 = 10` select?
+3.  If the ALU result is `1000`, what should the `Z` and `N` flags be?
+
+**Answer:**
+
+1.  Parallel lanes make the design more modular and simpler to control. The hardware computes candidate results continuously, and the selector only needs to choose which one to forward.
+2.  `F1 F0 = 10` selects the **XOR** lane.
+3.  `Z = 0` and `N = 1`.
+
+
+---
+
+
+### Practice Problem 9.6.2: The expansion
 
 You want to add a new ALU function: **NOT A**.
 
@@ -705,7 +741,7 @@ One good approach is:
 ---
 
 
-### Practice Problem 9.5.3: Debug challenge
+### Practice Problem 9.6.3: Debug challenge
 
 Your ALU gives correct results for AND, OR, XOR, and ADD, but when you select SUB it still behaves like ADD.
 
@@ -721,22 +757,6 @@ That line must do two jobs inside the adder/subtractor:
 -   drive the initial carry-in that adds the required `1`
 
 If `SUB` never reaches that circuit, the arithmetic lane remains stuck in addition mode.
-
-
----
-
-
-### Practice Problem 9.6.1: Knowledge Check
-
-1.  Why is it useful to compute several ALU lanes in parallel instead of trying to build only the selected operation on demand?
-2.  In our ALU design, what do the bits `F1 F0 = 10` select?
-3.  If the ALU result is `1000`, what should the `Z` and `N` flags be?
-
-**Answer:**
-
-1.  Parallel lanes make the design more modular and simpler to control. The hardware computes candidate results continuously, and the selector only needs to choose which one to forward.
-2.  `F1 F0 = 10` selects the **XOR** lane.
-3.  `Z = 0` and `N = 1`.
 
 
 ---
