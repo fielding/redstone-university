@@ -1,0 +1,148 @@
+---
+import fs from 'node:fs';
+import Layout from '../layouts/Layout.astro';
+import { urlFor } from '../utils/seo';
+
+// Drop an in-world render at public/assets/404.(png|webp|jpg) and it replaces
+// the crest here; no other change needed.
+const art = ['png', 'webp', 'jpg'].find((ext) => fs.existsSync(`public/assets/404.${ext}`));
+const artSrc = art ? `/assets/404.${art}` : '/assets/project_assets/logo.png';
+---
+
+<Layout title="Page not found | Redstone University" noindex>
+	<main class="lost">
+		<div class="lost-inner">
+			<img
+				src={artSrc}
+				alt={art ? 'A Minecraft scene marking a missing page' : 'Redstone University crest'}
+				class:list={['lost-art', { 'lost-art--crest': !art }]}
+				width="520"
+				height="520"
+			/>
+			<p class="lost-code">404</p>
+			<h1 class="lost-title">This chunk hasn't loaded</h1>
+			<p class="lost-text">
+				The page you wanted doesn't exist, or it belongs to a part of the course that hasn't been released yet.
+			</p>
+			<nav class="lost-actions">
+				<a href={urlFor('introduction')} class="cta-primary">
+					Start the course <span class="cta-arrow" aria-hidden="true">→</span>
+				</a>
+				<a href="/" class="cta-ghost">Back to the curriculum</a>
+			</nav>
+		</div>
+	</main>
+</Layout>
+
+<style>
+	.lost {
+		min-height: 100vh;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		padding: var(--space-2xl) var(--space-lg);
+		position: relative;
+		overflow: hidden;
+	}
+
+	/* Same torch glow as the home hero, dimmer: this is a dead end, not a welcome. */
+	.lost::before {
+		content: '';
+		position: absolute;
+		inset: -10%;
+		background: radial-gradient(ellipse 50% 45% at 50% 38%, oklch(85% 0.08 80 / 0.28), transparent);
+		pointer-events: none;
+	}
+
+	.lost-inner {
+		max-width: 560px;
+		text-align: center;
+		position: relative;
+		z-index: 1;
+		animation: reveal-up 800ms var(--ease-out) both;
+	}
+
+	.lost-art {
+		width: clamp(150px, 8vw + 100px, 260px);
+		height: auto;
+		margin-bottom: var(--space-lg);
+	}
+
+	.lost-art--crest {
+		filter: drop-shadow(0 0 55px oklch(84% 0.1 76 / 0.35));
+	}
+
+	.lost-code {
+		font-family: var(--font-mono);
+		font-size: 0.9rem;
+		letter-spacing: 0.2em;
+		color: var(--color-primary-light);
+		margin-bottom: var(--space-sm);
+	}
+
+	.lost-title {
+		font-size: clamp(2.25rem, 4vw + 0.75rem, 3.75rem);
+		line-height: 1.08;
+		letter-spacing: -0.02em;
+		margin-bottom: var(--space-lg);
+	}
+
+	.lost-text {
+		font-size: 1.1rem;
+		font-style: italic;
+		line-height: 1.7;
+		color: var(--color-text-secondary);
+		margin-bottom: var(--space-2xl);
+	}
+
+	.lost-actions {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: var(--space-md);
+	}
+
+	.cta-primary {
+		font-size: 1rem;
+		font-weight: 600;
+		letter-spacing: 0.03em;
+		color: var(--color-primary-light);
+		padding: var(--space-sm) var(--space-xs);
+		border-bottom: 1px solid var(--color-primary-dim);
+		transition:
+			color var(--duration-fast) var(--ease-out),
+			border-color var(--duration-fast) var(--ease-out);
+	}
+
+	.cta-primary:hover {
+		color: var(--color-accent);
+		border-color: var(--color-accent);
+	}
+
+	.cta-arrow {
+		display: inline-block;
+		transition: transform 300ms var(--ease-out-quart);
+	}
+
+	.cta-primary:hover .cta-arrow {
+		transform: translateX(4px);
+	}
+
+	.cta-ghost {
+		font-size: 0.85rem;
+		color: var(--color-text-faint);
+	}
+
+	.cta-ghost:hover {
+		color: var(--color-text-secondary);
+	}
+
+	@keyframes reveal-up {
+		from { opacity: 0; transform: translateY(14px); }
+		to { opacity: 1; transform: none; }
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.lost-inner { animation: none; }
+	}
+</style>

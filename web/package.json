@@ -11,6 +11,7 @@
   },
   "dependencies": {
     "@astrojs/check": "^0.9.5",
+    "@astrojs/sitemap": "^3.7.8",
     "astro": "^5.15.9",
     "rehype-katex": "^7.0.1",
     "remark-math": "^6.0.0",

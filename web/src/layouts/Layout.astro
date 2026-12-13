@@ -1,11 +1,29 @@
 ---
 import '../styles/global.css';
 
+import { SITE, SITE_NAME } from '../utils/seo';
+
 interface Props {
+	/** Full <title>; the caller decides whether the site name is appended. */
 	title: string;
+	description?: string;
+	/** Site-relative path; becomes the canonical URL and og:url. */
+	path?: string;
+	type?: 'website' | 'article';
+	jsonLd?: object[];
+	noindex?: boolean;
 }
 
-const { title } = Astro.props;
+const {
+	title,
+	description = 'Redstone University — Learn Computer Architecture in Minecraft',
+	path = Astro.url.pathname,
+	type = 'website',
+	jsonLd = [],
+	noindex = false,
+} = Astro.props;
+const canonical = new URL(path, SITE).href;
+const image = `${SITE}/assets/og-image.png`;
 const fontUrl = 'https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Hanken+Grotesk:ital,wght@0,300..700;1,300..700&family=Literata:ital,opsz,wght@0,7..72,300..700;1,7..72,300..700&family=Young+Serif&display=swap';
 ---
 
@@ -13,11 +31,26 @@ const fontUrl = 'https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500
 <html lang="en">
 	<head>
 		<meta charset="UTF-8" />
-		<meta name="description" content="Redstone University — Learn Computer Architecture in Minecraft" />
+		<meta name="description" content={description} />
+		{!noindex && <link rel="canonical" href={canonical} />}
+		{noindex && <meta name="robots" content="noindex" />}
+		<meta property="og:site_name" content={SITE_NAME} />
+		<meta property="og:type" content={type} />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		<meta property="og:url" content={canonical} />
+		<meta property="og:image" content={image} />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:title" content={title} />
+		<meta name="twitter:description" content={description} />
+		<meta name="twitter:image" content={image} />
+		{jsonLd.map((d) => <script type="application/ld+json" set:html={JSON.stringify(d)} />)}
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<meta name="generator" content={Astro.generator} />
-		<title>{title} | Redstone University</title>
+		<title>{title}</title>
 
 		<!-- Fonts: preconnect + preload CSS then load -->
 		<link rel="preconnect" href="https://fonts.googleapis.com" />

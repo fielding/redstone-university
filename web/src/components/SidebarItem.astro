@@ -1,5 +1,6 @@
 ---
 import type { CourseNode } from '../utils/navigation';
+import { urlFor } from '../utils/seo';
 
 interface Props {
   node: CourseNode;
@@ -15,7 +16,7 @@ const isCurrent = node.slug === currentSlug;
 <li class="nav-item" style={`--depth: ${depth}`}>
   {node.slug ? (
     <a
-      href={`/course/${node.slug}`}
+      href={urlFor(node.slug)}
       class:list={['nav-link', { 'is-active': isCurrent }]}
       aria-current={isCurrent ? 'page' : undefined}
     >

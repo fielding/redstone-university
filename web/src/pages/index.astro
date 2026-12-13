@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import { hasLiveContent, PART_STATUS } from '../utils/gating';
+import { SITE, SITE_NAME, urlFor } from '../utils/seo';
 
 const parts = [
 	{
@@ -38,7 +39,26 @@ const parts = [
 ].map((p) => ({ ...p, live: hasLiveContent(p.dir), status: PART_STATUS[p.dir] }));
 ---
 
-<Layout title="Redstone University">
+<Layout
+	title="Redstone University: Build a Computer in Minecraft"
+	description="A free, interactive computer architecture course built inside Minecraft. Learn binary, logic gates and adders, then build a working 4-bit CPU from redstone. No prerequisites."
+	path="/"
+	jsonLd={[
+		{
+			'@context': 'https://schema.org',
+			'@type': 'Course',
+			name: 'Redstone University: Computer Architecture in Minecraft',
+			description: 'Build a working 4-bit computer from scratch inside Minecraft, learning binary, Boolean logic, arithmetic and processor design along the way.',
+			url: `${SITE}/`,
+			inLanguage: 'en',
+			isAccessibleForFree: true,
+			educationalLevel: 'Beginner',
+			teaches: 'Computer architecture',
+			provider: { '@type': 'Organization', name: SITE_NAME, url: `${SITE}/`, logo: `${SITE}/assets/project_assets/logo.png` },
+		},
+		{ '@context': 'https://schema.org', '@type': 'WebSite', name: SITE_NAME, url: `${SITE}/` },
+	]}
+>
 	<main>
 		<section class="hero">
 			<div class="hero-inner">
@@ -65,7 +85,7 @@ const parts = [
 					built entirely inside Minecraft.
 				</p>
 				<nav class="hero-actions">
-					<a href="/course/introduction" class="cta-primary">
+					<a href={urlFor('introduction')} class="cta-primary">
 						Begin the course <span class="cta-arrow" aria-hidden="true">→</span>
 					</a>
 					<a href="https://github.com/fielding/redstone-university" class="cta-ghost">
@@ -82,7 +102,7 @@ const parts = [
 					<li>
 						{p.live ? (
 							<a
-								href={`/course/${p.dir}/introduction`}
+								href={urlFor(`${p.dir}/introduction`)}
 								class:list={['part', 'scroll-reveal', { 'part--advanced': p.advanced }]}
 							>
 								<span class="part-numeral">{p.numeral}</span>
@@ -118,7 +138,7 @@ const parts = [
 
 		<footer class="closing scroll-reveal">
 			<p class="closing-text">No prerequisites. No cost. <em>Just curiosity.</em></p>
-			<a href="/course/introduction" class="cta-primary">
+			<a href={urlFor('introduction')} class="cta-primary">
 				Begin the course <span class="cta-arrow" aria-hidden="true">→</span>
 			</a>
 		</footer>

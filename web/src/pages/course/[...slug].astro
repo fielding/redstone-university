@@ -8,21 +8,62 @@ import Layout from '../../layouts/Layout.astro';
 import Sidebar from '../../components/Sidebar.astro';
 import { buildCourseHierarchy, flattenCourse } from '../../utils/navigation';
 import { liveEntries } from '../../utils/gating';
+import { SITE, SITE_NAME, urlFor, legacyUrlFor, describe, pageTitle } from '../../utils/seo';
 
 export async function getStaticPaths() {
   // Only published parts get routes; gated drafts stay title-only in the sidebar.
   const courseEntries = liveEntries(await getCollection('course'));
-  return courseEntries.map(entry => ({
-    params: { slug: entry.slug }, props: { entry },
-  }));
+  const strip = (u: string) => u.replace(/^\/course\//, '').replace(/\/$/, '');
+  return courseEntries.flatMap(entry => {
+    const canonical = { params: { slug: strip(urlFor(entry.slug)) }, props: { entry, redirectTo: null } };
+    // Old URLs (…/draft/, underscores) stay reachable as redirects to the clean ones.
+    const legacy = strip(legacyUrlFor(entry.slug));
+    return legacy === canonical.params.slug
+      ? [canonical]
+      : [canonical, { params: { slug: legacy }, props: { entry, redirectTo: urlFor(entry.slug) } }];
+  });
 }
 
-const { entry } = Astro.props;
+const { entry, redirectTo } = Astro.props;
+if (redirectTo) return Astro.redirect(redirectTo, 301);
 const { Content, headings } = await entry.render();
-const pageTitle = entry.data.title || 'Redstone University';
+// Source markdown carries no frontmatter, so the page's own first heading is its title.
+const heading = entry.data.title || headings[0]?.text || SITE_NAME;
+const path = urlFor(entry.slug);
+const description = describe(entry.body) || undefined;
+const segments = entry.slug.replace(/\/draft$/, '').split('/');
+const crumbs = [
+  { name: SITE_NAME, url: `${SITE}/` },
+  ...(segments.length > 1 && segments[1] !== 'introduction'
+    ? [{ name: 'Course', url: `${SITE}${urlFor('introduction')}` }]
+    : []),
+  { name: heading, url: `${SITE}${path}` },
+];
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'LearningResource',
+    name: heading,
+    description,
+    url: `${SITE}${path}`,
+    inLanguage: 'en',
+    isAccessibleForFree: true,
+    learningResourceType: 'lesson',
+    about: 'Computer architecture',
+    isPartOf: { '@type': 'Course', name: SITE_NAME, url: `${SITE}/` },
+    author: { '@type': 'Person', name: 'Fielding' },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: crumbs.map((c, i) => ({
+      '@type': 'ListItem', position: i + 1, name: c.name, item: c.url,
+    })),
+  },
+];
 
 // Surface h2/h3 as in-page navigation — these are Lessons and subsections
-const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const toc = headings.filter((h) => h.depth <= 3);
 
 // Prev/next pager — linear reading order matches the sidebar, live pages only
 // (so the last published module never points "Next" at an unbuilt route)
@@ -35,7 +76,7 @@ const nextPage =
     : null;
 ---
 
-<Layout title={pageTitle}>
+<Layout title={pageTitle(heading)} description={description} path={path} type="article" jsonLd={jsonLd}>
   <div class="reading-progress" aria-hidden="true"></div>
 
   <!-- Mobile top bar: hamburger toggle for the course drawer -->
@@ -81,13 +122,13 @@ const nextPage =
       {(prevPage || nextPage) && (
         <nav class="pager" aria-label="Module navigation">
           {prevPage ? (
-            <a class="pager-link pager-prev" href={`/course/${prevPage.slug}`} rel="prev">
+            <a class="pager-link pager-prev" href={urlFor(prevPage.slug)} rel="prev">
               <span class="pager-dir">← Previous</span>
               <span class="pager-title">{prevPage.title}</span>
             </a>
           ) : <span class="pager-spacer" />}
           {nextPage ? (
-            <a class="pager-link pager-next" href={`/course/${nextPage.slug}`} rel="next">
+            <a class="pager-link pager-next" href={urlFor(nextPage.slug)} rel="next">
               <span class="pager-dir">Next →</span>
               <span class="pager-title">{nextPage.title}</span>
             </a>
@@ -101,7 +142,7 @@ const nextPage =
         <p class="toc-label">On this page</p>
         <ol class="toc-list">
           {toc.map((h) => (
-            <li class:list={['toc-item', `toc-depth-${h.depth}`]}>
+            <li class:list={['toc-item', `toc-depth-${Math.max(h.depth, 2)}`]}>
               <a href={`#${h.slug}`} class="toc-link" data-toc-target={h.slug}>
                 {h.text}
               </a>
@@ -312,7 +353,22 @@ const nextPage =
     border-top: 1px solid var(--color-border-subtle);
   }
 
+  /* The first heading is authored as "##" and promoted to h1 for SEO
+     (astro.config.mjs); it keeps the h2 look. */
+  .prose :global(h1.page-title) {
+    font-size: 1.875rem;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    margin-top: var(--space-4xl);
+    margin-bottom: var(--space-lg);
+    padding-top: var(--space-xl);
+    padding-bottom: 0;
+    border-top: 1px solid var(--color-border-subtle);
+    border-bottom: none;
+  }
+
   .prose :global(h2:first-child),
+  .prose :global(h1.page-title:first-child),
   .prose :global(h1 + h2) {
     border-top: none;
     padding-top: 0;
@@ -721,6 +777,7 @@ const nextPage =
   }
 
   /* ── Heading anchor links ── */
+  .prose :global(h1.page-title),
   .prose :global(h2),
   .prose :global(h3),
   .prose :global(h4) {
@@ -739,6 +796,7 @@ const nextPage =
     font-size: 0.85em;
   }
 
+  .prose :global(h1.page-title:hover .heading-anchor),
   .prose :global(h2:hover .heading-anchor),
   .prose :global(h3:hover .heading-anchor),
   .prose :global(h4:hover .heading-anchor) {
@@ -1132,7 +1190,7 @@ const nextPage =
     });
 
     // Heading anchor links
-    document.querySelectorAll('.prose h2, .prose h3, .prose h4').forEach((heading) => {
+    document.querySelectorAll('.prose h1.page-title, .prose h2, .prose h3, .prose h4').forEach((heading) => {
       if (!heading.id) {
         heading.id = heading.textContent
           .trim()
