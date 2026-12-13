@@ -12,6 +12,11 @@
   "dependencies": {
     "@astrojs/check": "^0.9.5",
     "@astrojs/sitemap": "^3.7.8",
+    "@capsizecss/metrics": "^4.5.0",
+    "@fontsource-variable/fira-code": "^5.3.1",
+    "@fontsource-variable/hanken-grotesk": "^5.3.1",
+    "@fontsource-variable/literata": "^5.3.1",
+    "@fontsource/young-serif": "^5.3.1",
     "astro": "^5.15.9",
     "rehype-katex": "^7.0.1",
     "remark-math": "^6.0.0",

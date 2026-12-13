@@ -45,10 +45,10 @@
   --color-focus: oklch(52% 0.18 25);
 
   /* ── Typography ── */
-  --font-display: 'Young Serif', Georgia, serif;
-  --font-body: 'Literata', Georgia, serif;
-  --font-reading: 'Hanken Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: 'Fira Code', monospace;
+  --font-display: 'Young Serif', 'Young Serif Fallback', Georgia, serif;
+  --font-body: 'Literata Variable', 'Literata Fallback', Georgia, serif;
+  --font-reading: 'Hanken Grotesk Variable', 'Hanken Grotesk Fallback', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'Fira Code Variable', 'Fira Code Fallback', monospace;
 
   /* ── Spacing (4pt base) ── */
   --space-xs: 4px;

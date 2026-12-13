@@ -1,5 +1,17 @@
 ---
 import '../styles/global.css';
+// Self-hosted variable fonts (woff2, per-subset unicode-range). Replaces the
+// render-blocking Google Fonts stylesheet and its two extra connections.
+import '@fontsource/young-serif/400.css';
+import '@fontsource-variable/literata/opsz.css';
+import '@fontsource-variable/literata/opsz-italic.css';
+import '@fontsource-variable/hanken-grotesk/wght.css';
+import '@fontsource-variable/hanken-grotesk/wght-italic.css';
+import '@fontsource-variable/fira-code/wght.css';
+import youngSerifLatin from '@fontsource/young-serif/files/young-serif-latin-400-normal.woff2?url';
+import literataLatin from '@fontsource-variable/literata/files/literata-latin-opsz-normal.woff2?url';
+import hankenLatin from '@fontsource-variable/hanken-grotesk/files/hanken-grotesk-latin-wght-normal.woff2?url';
+import { fontFallbackCss } from '../utils/font-fallbacks';
 
 import { SITE, SITE_NAME } from '../utils/seo';
 
@@ -24,7 +36,6 @@ const {
 } = Astro.props;
 const canonical = new URL(path, SITE).href;
 const image = `${SITE}/assets/og-image.png`;
-const fontUrl = 'https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&family=Hanken+Grotesk:ital,wght@0,300..700;1,300..700&family=Literata:ital,opsz,wght@0,7..72,300..700;1,7..72,300..700&family=Young+Serif&display=swap';
 ---
 
 <!doctype html>
@@ -52,11 +63,12 @@ const fontUrl = 'https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500
 		<meta name="generator" content={Astro.generator} />
 		<title>{title}</title>
 
-		<!-- Fonts: preconnect + preload CSS then load -->
-		<link rel="preconnect" href="https://fonts.googleapis.com" />
-		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-		<link rel="preload" as="style" href={fontUrl} />
-		<link rel="stylesheet" href={fontUrl} />
+		<!-- Preload only what the first paint uses: the headline face and the
+		     latin body files. Italics and other subsets load on demand. -->
+		{[youngSerifLatin, literataLatin, hankenLatin].map((href) => (
+			<link rel="preload" as="font" type="font/woff2" href={href} crossorigin />
+		))}
+		<style set:html={fontFallbackCss}></style>
 
 	</head>
 	<body>
